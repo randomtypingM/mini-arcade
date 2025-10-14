@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Pocket Mini Arcade | 反射神経タップ（初期版）</title>
+  <!-- App description -->
+  <meta name="description" content="スマホですぐ遊べる軽量ミニゲーム集。Twitter(X)からワンタップで起動。インストール不要。" />
+  <!-- Open Graph / Twitter Card for good previews when shared -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Pocket Mini Arcade — スマホで遊べるミニゲーム集" />
+  <meta property="og:description" content="反射神経タップ・15秒チャレンジ・ワンストローク等、軽い遊びがサクッと。" />
+  <meta property="og:image" content="./share.png" />
+  <meta property="og:url" content="https://example.com/mini-arcade/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Pocket Mini Arcade — スマホで遊べるミニゲーム集" />
+  <meta name="twitter:description" content="リンクから即起動。縦持ち最適化＆軽量設計。" />
+  <meta name="twitter:image" content="./share.png" />
+
+  <!-- PWA hooks (実装は後日) -->
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <meta name="theme-color" content="#101114" />
+
+  <style>
+    :root { --bg:#0f1220; --panel:#151933; --ink:#e6e8ff; --accent:#7aa2ff; --muted:#94a3b8; }
+    *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+    html,body{height:100%;}
+    body{margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, "Hiragino Kaku Gothic ProN", Meiryo, sans-serif; background:linear-gradient(180deg, #0f1220, #0b0d19); color:var(--ink);}
+    .container{max-width:900px; margin:0 auto; padding:16px;}
+    header{position:sticky; top:0; background:rgba(15,18,32,.8); backdrop-filter: blur(8px); border-bottom:1px solid rgba(255,255,255,.06);}
+    .brand{display:flex; align-items:center; gap:8px; padding:12px 8px;}
+    .dot{width:10px; height:10px; border-radius:50%; background:conic-gradient(from 0deg, #7aa2ff, #8b5cf6, #22d3ee, #7aa2ff);} 
+    .title{font-weight:700; letter-spacing:.2px}
+    .hero{padding:12px 4px 6px;}
+    .hero h1{font-size:1.25rem; margin:.5rem 0 .25rem}
+    .hero p{margin:0; color:var(--muted); font-size:.95rem}
+    .grid{display:grid; grid-template-columns:repeat( auto-fill, minmax(220px,1fr) ); gap:12px; padding:12px 0 24px}
+    .card{background:linear-gradient(180deg, #171a34, #12162b); border:1px solid rgba(255,255,255,.08); border-radius:16px; padding:14px; box-shadow: 0 10px 30px rgba(0,0,0,.25)}
+    .card h3{margin:0 0 8px; font-size:1rem}
+    .card p{margin:0 0 12px; color:var(--muted); font-size:.9rem}
+    .btn{display:inline-flex; align-items:center; justify-content:center; gap:8px; border:1px solid rgba(255,255,255,.12); background:#0f1329; color:#e6e8ff; border-radius:12px; padding:10px 12px; text-decoration:none; font-weight:600;}
+    .btn:active{transform:translateY(1px)}
+    .badge{display:inline-block; padding:4px 8px; border-radius:999px; border:1px solid rgba(255,255,255,.12); font-size:.75rem; color:#cbd5e1;}
+    footer{opacity:.8; font-size:.85rem; color:#94a3b8; padding:24px 6px 40px}
+
+    /* --- Reaction Tap Game --- */
+    #game{margin-top:12px;}
+    .panel{border-radius:18px; border:1px solid rgba(255,255,255,.1); background:linear-gradient(180deg, #12162b, #0b0d1a); padding:16px}
+    .screen{height:220px; border-radius:14px; display:flex; align-items:center; justify-content:center; text-align:center; padding:12px; user-select:none; -webkit-user-select:none;}
+    .screen.ready{background:#1f273b; border:1px dashed rgba(255,255,255,.12)}
+    .screen.wait{background:#2a1e1e}
+    .screen.go{background:#1d3723}
+    .screen .big{font-size:2rem; font-weight:800; letter-spacing:.5px}
+    .row{display:flex; gap:8px; margin-top:10px; flex-wrap:wrap}
+    .chip{flex:1; min-width:120px; display:flex; align-items:center; justify-content:center; border-radius:12px; padding:10px; border:1px solid rgba(255,255,255,.12); background:#0e1224}
+    .muted{color:#a5b4fc; font-size:.9rem}
+    .sr-only{position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0}
+
+    @media (min-width: 520px){ .screen{height:260px} }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container brand">
+      <div class="dot" aria-hidden="true"></div>
+      <div class="title">Pocket Mini Arcade</div>
+      <span class="badge" style="margin-left:auto">v0.1 初期版</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <h1>スマホでサクッと遊べるミニゲーム集</h1>
+      <p>Twitter(X)のリンクからそのまま起動。<strong>インストール不要</strong>・<strong>縦持ち最適化</strong>・<strong>軽量</strong>。</p>
+    </section>
+
+    <section class="grid">
+      <article class="card">
+        <h3>反射神経タップ <span class="badge">NEW</span></h3>
+        <p>合図が出たら素早くタップ！ベストタイムを目指そう。</p>
+        <a class="btn" href="#game" onclick="document.getElementById('game').scrollIntoView({behavior:'smooth'});return false;">プレイ</a>
+      </article>
+      
+      <article class="card">
+        <h3>15秒チャレンジ（近日）</h3>
+        <p>15秒間でどれだけ正確にタップできる？</p>
+        <a class="btn" aria-disabled="true">Coming soon</a>
+      </article>
+
+      <article class="card">
+        <h3>ワンストローク（近日）</h3>
+        <p>一筆書きで全ノードを通れるか？</p>
+        <a class="btn" aria-disabled="true">Coming soon</a>
+      </article>
+    </section>
+
+    <!-- Reaction Tap Game -->
+    <section id="game" class="panel" aria-label="反射神経タップゲーム">
+      <h2 style="margin:0 0 8px">反射神経タップ</h2>
+      <div id="screen" class="screen ready" role="button" aria-label="ゲーム画面" tabindex="0">
+        <div>
+          <div class="big" id="msg">タップで開始</div>
+          <div class="muted">赤になったら合図を待ち、緑ですぐタップ</div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="chip">最新: <strong><span id="last">—</span> ms</strong></div>
+        <div class="chip">ベスト: <strong><span id="best">—</span> ms</strong></div>
+        <button class="btn" id="reset">ベストをリセット</button>
+      </div>
+      <p class="muted" style="margin-top:8px">ヒント: 音量を上げて端末を縦向きに。タップ以外は不要。</p>
+      <span class="sr-only" id="live" aria-live="polite"></span>
+    </section>
+
+    <footer>
+      © <span id="year"></span> Pocket Mini Arcade • v0.1 • <a href="#" style="color:#7aa2ff">GitHub</a>
+    </footer>
+  </main>
+
+  <script>
+    // --- Pocket Mini Arcade: Reaction Tap ---
+    ;(() => {
+      const screen = document.getElementById('screen');
+      const msg = document.getElementById('msg');
+      const last = document.getElementById('last');
+      const best = document.getElementById('best');
+      const resetBtn = document.getElementById('reset');
+      const live = document.getElementById('live');
+      const year = document.getElementById('year');
+      year.textContent = new Date().getFullYear();
+
+      let state = 'idle'; // idle -> wait -> go
+      let timer = null;
+      let goTime = 0;
+      const rnd = (min,max)=>Math.floor(Math.random()*(max-min+1))+min;
+
+      function setState(s){
+        state = s;
+        screen.classList.remove('ready','wait','go');
+        if(s==='idle'){ screen.classList.add('ready'); msg.textContent = 'タップで開始'; }
+        if(s==='wait'){ screen.classList.add('wait'); msg.textContent = '…合図を待って'; }
+        if(s==='go'){ screen.classList.add('go'); msg.textContent = '今だ！タップ！'; }
+      }
+
+      function show(ms, key='last'){
+        document.getElementById(key).textContent = ms;
+        live.textContent = key==='last' ? `記録 ${ms} ミリ秒` : `ベスト更新 ${ms} ミリ秒`;
+      }
+
+      function bestMs(){ return Number(localStorage.getItem('pm_best_ms')||0); }
+      function setBest(ms){ localStorage.setItem('pm_best_ms', String(ms)); }
+      function refreshBest(){ const b=bestMs(); best.textContent = b>0?b:'—'; }
+      refreshBest();
+
+      function start(){
+        setState('wait');
+        clearTimeout(timer);
+        timer = setTimeout(()=>{ setState('go'); goTime = performance.now(); }, rnd(900, 2400));
+      }
+
+      function tap(){
+        if(state==='idle'){ start(); return; }
+        if(state==='wait'){
+          clearTimeout(timer);
+          msg.textContent = 'フライング！もう一度';
+          setState('idle');
+          return;
+        }
+        if(state==='go'){
+          const ms = Math.max(0, Math.round(performance.now() - goTime));
+          show(ms,'last');
+          const b = bestMs();
+          if(!b || ms < b){ setBest(ms); refreshBest(); show(ms,'best'); }
+          setState('idle');
+        }
+      }
+
+      screen.addEventListener('click', tap);
+      screen.addEventListener('keydown', (e)=>{ if(e.key==='Enter' || e.key===' '){ tap(); } });
+      resetBtn.addEventListener('click', ()=>{ localStorage.removeItem('pm_best_ms'); refreshBest(); live.textContent='ベスト記録をリセット'; });
+    })();
+  </script>
+</body>
+</html>
